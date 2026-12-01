@@ -1,5 +1,9 @@
 pipeline {
     agent any
+    
+    environment {
+    DOCKERHUB_USERNAME = 'saurya019'
+    }
 
     tools {
         jdk 'JDK25'
@@ -20,13 +24,20 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                bat 'docker build -t java-webapp-pipeline:1.0 .'
+                 bat 'docker build -t %DOCKERHUB_USERNAME%/java-webapp-pipeline:1.0 .'
             }
         }
 
         stage('Docker Push') {
             steps {
-                echo 'Docker image will be pushed here'
+                withCredentials([usernamePassword(
+            credentialsId: 'dockerhub-creds',
+            usernameVariable: 'DOCKER_USER',
+            passwordVariable: 'DOCKER_PASS'
+        )]) {
+            bat 'docker login -u %DOCKER_USER% -p %DOCKER_PASS%'
+            bat 'docker push %DOCKERHUB_USERNAME%/java-webapp-pipeline:1.0'
+        }
             }
         }
 

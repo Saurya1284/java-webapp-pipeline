@@ -20,7 +20,7 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                echo 'Docker image will be built here'
+                bat 'docker build -t java-webapp-pipeline:1.0 .'
             }
         }
 

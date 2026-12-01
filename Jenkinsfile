@@ -41,6 +41,18 @@ pipeline {
             }
         }
 
+      stage('Kubernetes Check') {
+          steps {
+              withCredentials([file(
+              credentialsId: 'kubeconfig',
+              variable: 'KUBECONFIG'
+        )]) {
+            bat 'kubectl version --client'
+            bat 'kubectl get nodes'
+         }
+      }
+  }
+
         stage('Deploy') {
             steps {
                 echo 'Application will be deployed to Kubernetes'

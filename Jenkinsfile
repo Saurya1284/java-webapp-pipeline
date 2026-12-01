@@ -53,6 +53,19 @@ pipeline {
       }
   }
 
+       stage('Deploy to Kubernetes') {
+    steps {
+        withCredentials([file(
+            credentialsId: 'kubeconfig',
+            variable: 'KUBECONFIG'
+        )]) {
+            bat 'kubectl apply -f k8s/deployment.yaml'
+            bat 'kubectl apply -f k8s/service.yaml'
+            bat 'kubectl rollout status deployment/java-webapp'
+        }
+    }
+}
+
         stage('Deploy') {
             steps {
                 echo 'Application will be deployed to Kubernetes'

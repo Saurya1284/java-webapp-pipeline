@@ -81,7 +81,16 @@ pipeline {
 
 stage('Application Test') {
     steps {
-        bat 'curl -f http://localhost:30080'
+        withCredentials([file(
+            credentialsId: 'kubeconfig',
+            variable: 'KUBECONFIG'
+        )]) {
+            script {
+                bat 'start /B kubectl port-forward service/java-webapp-service 8082:8080'
+                sleep 5
+                bat 'curl -f http://localhost:8082'
+            }
+        }
     }
 }     
    

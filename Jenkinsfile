@@ -66,6 +66,25 @@ pipeline {
     }
 }
 
+        stage('Verify Deployment') {
+    steps {
+        withCredentials([file(
+            credentialsId: 'kubeconfig',
+            variable: 'KUBECONFIG'
+        )]) {
+            bat 'kubectl get deployments'
+            bat 'kubectl get pods'
+            bat 'kubectl get services'
+        }
+    }
+}
+
+stage('Application Test') {
+    steps {
+        bat 'curl -f http://localhost:30080'
+    }
+}     
+   
         stage('Deploy') {
             steps {
                 echo 'Application will be deployed to Kubernetes'
